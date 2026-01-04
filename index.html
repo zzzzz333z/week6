@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Week 6 | 汪伴日常陪伴情境模擬器</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --panel:rgba(255,255,255,0.08);
+      --border:rgba(255,255,255,0.14);
+      --text:#e5e7eb;
+      --muted:rgba(229,231,235,0.72);
+      --shadow:rgba(0,0,0,0.26);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100svh;
+      font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 900px at 18% 18%, rgba(56,189,248,0.14), transparent 60%),
+        radial-gradient(1200px 900px at 82% 82%, rgba(167,139,250,0.12), transparent 60%),
+        var(--bg);
+      display:grid;
+      place-items:center;
+      padding:16px;
+    }
+    .app{width:min(1120px,100%);display:grid;gap:14px}
+    .header{
+      padding:16px;
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:0 18px 44px var(--shadow);
+      backdrop-filter:blur(10px);
+      display:grid;
+      gap:8px;
+    }
+    h1{margin:0;font-size:clamp(18px,2.8vw,24px);font-weight:880;line-height:1.2}
+    .sub{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55}
+
+    .grid{display:grid;grid-template-columns:0.95fr 1.05fr;gap:14px}
+    @media (max-width: 980px){ .grid{grid-template-columns:1fr} }
+
+    .card{
+      padding:14px;
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:0 18px 44px var(--shadow);
+      backdrop-filter:blur(10px);
+    }
+
+    .panel{
+      padding:12px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,0.12);
+      background:rgba(0,0,0,0.14);
+      display:grid;
+      gap:12px;
+    }
+    .sectionTitle{
+      margin:0;
+      font-size:14px;
+      font-weight:880;
+      letter-spacing:0.2px;
+    }
+    .hint{
+      margin:0;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.6;
+    }
+
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .tag{
+      font-size:12px;color:var(--muted);
+      border:1px solid rgba(255,255,255,0.14);
+      border-radius:999px;
+      padding:6px 10px;
+      background:rgba(0,0,0,0.10);
+      white-space:nowrap;
+    }
+
+    select{
+      width:100%;
+      padding:9px 10px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,0.14);
+      background:rgba(0,0,0,0.18);
+      color:var(--text);
+      font-weight:760;
+    }
+    .ctrl{
+      display:grid;
+      grid-template-columns: 140px 1fr;
+      gap:10px;
+      align-items:center;
+      padding:10px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,0.12);
+      background:rgba(255,255,255,0.06);
+    }
+    .ctrl label{font-size:13px;font-weight:760}
+
+    .checkGrid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+    @media (max-width: 520px){ .checkGrid{grid-template-columns:1fr} }
+    .check{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      padding:10px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,0.12);
+      background:rgba(0,0,0,0.14);
+    }
+    .check input{margin-top:2px}
+    .check strong{display:block;font-size:13px}
+    .check span{display:block;font-size:12.5px;color:var(--muted);line-height:1.5}
+
+    .btn{
+      border:1px solid rgba(255,255,255,0.16);
+      background:rgba(255,255,255,0.08);
+      color:var(--text);
+      border-radius:12px;
+      padding:10px 12px;
+      font-weight:820;
+      cursor:pointer;
+      transition:transform 120ms ease, background 120ms ease, border-color 120ms ease;
+      white-space:nowrap;
+    }
+    .btn:hover{transform:translateY(-1px);background:rgba(255,255,255,0.10);border-color:rgba(255,255,255,0.26)}
+    .btn.primary{background:rgba(56,189,248,0.16);border-color:rgba(56,189,248,0.34)}
+    .btn.ghost{background:rgba(0,0,0,0.16);}
+
+    .bigBox{
+      padding:12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,0.14);
+      background:rgba(255,255,255,0.06);
+      line-height:1.75;
+      font-size:14px;
+    }
+    .bigBox strong{font-weight:920}
+
+    .faceWrap{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:12px;
+    }
+    .faceCard{
+      padding:12px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,0.12);
+      background:rgba(0,0,0,0.14);
+      display:grid;
+      gap:12px;
+    }
+    .meterWrap{
+      padding:12px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,0.12);
+      background:rgba(0,0,0,0.14);
+      display:grid;
+      gap:10px;
+    }
+    .meterTop{display:flex;justify-content:space-between;gap:10px;align-items:center}
+    .meterTitle{font-weight:900}
+    .val{font-size:12.5px;color:var(--muted);text-align:right}
+
+    .meter{
+      width:100%;
+      height:12px;
+      border-radius:999px;
+      background:rgba(255,255,255,0.08);
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,0.10);
+    }
+    .bar{
+      height:100%;
+      width:0%;
+      border-radius:999px;
+      background:rgba(167,139,250,0.28);
+      transition:width 260ms ease;
+    }
+
+    /* Simple robot face (SVG-like div) */
+    .face{
+      width:100%;
+      aspect-ratio: 16 / 9;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,0.14);
+      background:
+        radial-gradient(600px 220px at 50% 10%, rgba(255,255,255,0.14), transparent 60%),
+        rgba(0,0,0,0.22);
+      display:grid;
+      place-items:center;
+      padding:14px;
+    }
+    .faceInner{
+      width:min(520px,100%);
+      height:100%;
+      display:grid;
+      grid-template-rows: 1fr auto;
+      align-items:center;
+      justify-items:center;
+      gap:10px;
+    }
+    .eyes{
+      width:100%;
+      display:flex;
+      justify-content:center;
+      gap:min(70px,12vw);
+      align-items:center;
+      margin-top:10px;
+    }
+    .eye{
+      width:min(82px,16vw);
+      height:min(82px,16vw);
+      border-radius:999px;
+      border:2px solid rgba(255,255,255,0.16);
+      background:rgba(255,255,255,0.06);
+      display:grid;
+      place-items:center;
+      position:relative;
+      overflow:hidden;
+    }
+    .pupil{
+      width:32%;
+      height:32%;
+      border-radius:999px;
+      background:rgba(255,255,255,0.70);
+      box-shadow:0 0 18px rgba(255,255,255,0.22);
+      transform:translate(0,0);
+      transition:transform 260ms ease, opacity 160ms ease;
+    }
+    .blink{
+      position:absolute; inset:0;
+      background:rgba(0,0,0,0.72);
+      transform:translateY(-110%);
+      transition:transform 180ms ease;
+    }
+
+    .mouth{
+      width:min(240px,62vw);
+      height:20px;
+      border-radius:999px;
+      border:2px solid rgba(255,255,255,0.16);
+      background:rgba(255,255,255,0.04);
+      position:relative;
+      overflow:hidden;
+    }
+    .mouthLine{
+      position:absolute;
+      left:8%;
+      right:8%;
+      top:50%;
+      height:2px;
+      background:rgba(255,255,255,0.65);
+      transform:translateY(-50%);
+      border-radius:999px;
+      transition:transform 260ms ease;
+    }
+
+    .stateLine{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:center;
+    }
+    .pill{
+      display:inline-flex;
+      gap:6px;
+      align-items:center;
+      border:1px solid rgba(255,255,255,0.14);
+      padding:6px 10px;
+      border-radius:999px;
+      background:rgba(0,0,0,0.16);
+      font-size:12px;
+      color:var(--muted);
+      white-space:nowrap;
+    }
+
+    .toast{
+      position:fixed;
+      left:50%;
+      bottom:16px;
+      transform:translateX(-50%);
+      padding:10px 12px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,0.16);
+      background:rgba(0,0,0,0.40);
+      color:var(--text);
+      font-size:12.5px;
+      opacity:0;
+      pointer-events:none;
+      transition:opacity 180ms ease, transform 180ms ease;
+      backdrop-filter:blur(10px);
+    }
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
+  </style>
+</head>
+
+<body>
+  <main class="app" aria-label="Week 6 Wangban Daily Simulator">
+    <section class="header">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <h1>Week 6｜汪伴日常陪伴情境模擬器</h1>
+          <p class="sub">選擇「情境」與「孩子狀態」，再切換汪伴的四個功能開關，看看回應節奏與一致性如何影響孩子的安全感。重點：汪伴不是功能最多，而是回得最剛好。</p>
+        </div>
+        <span class="tag">Scenario × Emotion × Feedback</span>
+      </div>
+    </section>
+
+    <section class="grid">
+      <!-- Controls -->
+      <aside class="card" aria-label="controls">
+        <div class="panel">
+          <p class="sectionTitle">情境與狀態</p>
+          <p class="hint">把汪伴放進「上學前／放學後／睡前」三個日常時刻。同樣是陪伴，但節奏要不一樣。</p>
+
+          <div class="ctrl">
+            <label for="scene">日常情境</label>
+            <select id="scene">
+              <option value="morning">上學前</option>
+              <option value="after">放學後</option>
+              <option value="night">睡前時光</option>
+            </select>
+          </div>
+
+          <div class="ctrl">
+            <label for="mood">孩子狀態</label>
+            <select id="mood">
+              <option value="happy">開心</option>
+              <option value="nervous">緊張</option>
+              <option value="sad">難過</option>
+              <option value="tired">疲累</option>
+              <option value="anxious">焦慮</option>
+            </select>
+          </div>
+
+          <p class="sectionTitle" style="margin-top:6px">汪伴功能開關</p>
+          <p class="hint">你可以只開一個功能，也可以全部開。看看「回應是否一致」會怎麼影響安全感。</p>
+
+          <div class="checkGrid">
+            <label class="check" for="fVoice">
+              <input type="checkbox" id="fVoice" checked />
+              <div>
+                <strong>語音互動</strong>
+                <span>傾聽孩子並回應一段話</span>
+              </div>
+            </label>
+
+            <label class="check" for="fEmotion">
+              <input type="checkbox" id="fEmotion" checked />
+              <div>
+                <strong>情緒偵測</strong>
+                <span>判斷情緒後調整語氣/表情</span>
+              </div>
+            </label>
+
+            <label class="check" for="fHabit">
+              <input type="checkbox" id="fHabit" checked />
+              <div>
+                <strong>習慣提醒</strong>
+                <span>提醒作息與小任務（不說教）</span>
+              </div>
+            </label>
+
+            <label class="check" for="fStory">
+              <input type="checkbox" id="fStory" />
+              <div>
+                <strong>睡前故事</strong>
+                <span>只在睡前最有感（安撫節奏）</span>
+              </div>
+            </label>
+          </div>
+
+          <div class="row" style="margin-top:6px">
+            <button class="btn primary" id="start" type="button">開始互動</button>
+            <button class="btn ghost" id="random" type="button">隨機一組</button>
+            <button class="btn" id="reset" type="button">重置</button>
+          </div>
+
+          <div class="bigBox" id="chapterLine">
+            <strong>本章一句話：</strong><br>
+            汪伴的價值不在「功能多」，而在「在場、聽懂、回得剛好」。
+          </div>
+        </div>
+      </aside>
+
+      <!-- Output -->
+      <section class="card" aria-label="output">
+        <div class="faceWrap">
+          <div class="faceCard">
+            <p class="sectionTitle">汪伴表情與回應</p>
+            <p class="hint">表情只是入口，真正的陪伴是回應的節奏與一致性。</p>
+
+            <div class="face" aria-label="robot face">
+              <div class="faceInner">
+                <div class="eyes">
+                  <div class="eye">
+                    <div class="blink" id="blinkL"></div>
+                    <div class="pupil" id="pupilL"></div>
+                  </div>
+                  <div class="eye">
+                    <div class="blink" id="blinkR"></div>
+                    <div class="pupil" id="pupilR"></div>
+                  </div>
+                </div>
+
+                <div class="mouth">
+                  <div class="mouthLine" id="mouthLine"></div>
+                </div>
+
+                <div class="stateLine">
+                  <span class="pill" id="pillScene">情境：—</span>
+                  <span class="pill" id="pillMood">狀態：—</span>
+                  <span class="pill" id="pillMode">模式：—</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bigBox" id="responseBox">
+              <strong>等待互動…</strong><br>
+              你可以先選情境與孩子狀態，再按「開始互動」。
+            </div>
+          </div>
+
+          <div class="meterWrap">
+            <div class="meterTop">
+              <div class="meterTitle">孩子安全感指數</div>
+              <div class="val" id="vSafe">0%</div>
+            </div>
+            <div class="meter"><div class="bar" id="barSafe"></div></div>
+            <p class="hint" id="safeExplain">—</p>
+          </div>
+
+          <div class="bigBox" id="designNote">
+            <strong>設計筆記：</strong><br>
+            同一個回應，放在不同情境會變成不同的感受。陪伴型互動要做的是「對時、對節奏、對語氣」。
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    const ui = {
+      scene: $("scene"),
+      mood: $("mood"),
+      fVoice: $("fVoice"),
+      fEmotion: $("fEmotion"),
+      fHabit: $("fHabit"),
+      fStory: $("fStory"),
+      start: $("start"),
+      random: $("random"),
+      reset: $("reset"),
+
+      pupilL: $("pupilL"),
+      pupilR: $("pupilR"),
+      blinkL: $("blinkL"),
+      blinkR: $("blinkR"),
+      mouthLine: $("mouthLine"),
+
+      pillScene: $("pillScene"),
+      pillMood: $("pillMood"),
+      pillMode: $("pillMode"),
+
+      responseBox: $("responseBox"),
+      vSafe: $("vSafe"),
+      barSafe: $("barSafe"),
+      safeExplain: $("safeExplain"),
+
+      toast: $("toast")
+    };
+
+    function clamp(n,a,b){ return Math.max(a, Math.min(b,n)); }
+
+    function showToast(text){
+      ui.toast.textContent = text;
+      ui.toast.classList.add("show");
+      window.clearTimeout(showToast._t);
+      showToast._t = window.setTimeout(() => ui.toast.classList.remove("show"), 1500);
+    }
+
+    const sceneName = {
+      morning: "上學前",
+      after: "放學後",
+      night: "睡前時光"
+    };
+
+    const moodName = {
+      happy: "開心",
+      nervous: "緊張",
+      sad: "難過",
+      tired: "疲累",
+      anxious: "焦慮"
+    };
+
+    function normalizeMode(scene, fStory){
+      if (scene !== "night" && fStory){
+        return { scene, storyIgnored: true };
+      }
+      return { scene, storyIgnored: false };
+    }
+
+    function eyePose(mood){
+      // returns pupil translate X/Y in px-like percent units
+      switch(mood){
+        case "happy": return {x: 8, y: -6, blink:false, mouth: -10};
+        case "nervous": return {x: 10, y: 6, blink:true, mouth: 0};
+        case "sad": return {x: -6, y: 10, blink:false, mouth: 8};
+        case "tired": return {x: 0, y: 12, blink:true, mouth: 6};
+        case "anxious": return {x: 12, y: 8, blink:true, mouth: 2};
+        default: return {x: 0, y: 0, blink:false, mouth: 0};
+      }
+    }
+
+    function setFace(mood){
+      const p = eyePose(mood);
+      ui.pupilL.style.transform = `translate(${p.x}%, ${p.y}%)`;
+      ui.pupilR.style.transform = `translate(${p.x}%, ${p.y}%)`;
+      ui.mouthLine.style.transform = `translateY(-50%) rotate(${p.mouth}deg)`;
+
+      if (p.blink){
+        blinkOnce();
+      }
+    }
+
+    function blinkOnce(){
+      ui.blinkL.style.transform = "translateY(0%)";
+      ui.blinkR.style.transform = "translateY(0%)";
+      window.setTimeout(() => {
+        ui.blinkL.style.transform = "translateY(-110%)";
+        ui.blinkR.style.transform = "translateY(-110%)";
+      }, 160);
+    }
+
+    function buildResponse(scene, mood, f){
+      // f = {voice, emotion, habit, story}
+      const lines = [];
+      const actions = [];
+      let mode = "一般陪伴";
+
+      // Scene framing
+      if (scene === "morning"){
+        lines.push("我在門口等你一下，先深呼吸。今天也可以很棒。");
+        actions.push("提醒：書包、餐具、水壺");
+        mode = "啟動節奏：短句、快節拍";
+      } else if (scene === "after"){
+        lines.push("你回來了！今天發生什麼事？我想聽你說。");
+        actions.push("邀請：用一句話說今天最開心/最煩的事");
+        mode = "啟動節奏：傾聽、回應、再提問";
+      } else {
+        lines.push("我們慢慢收尾。你今天已經很努力了。");
+        actions.push("環境：柔和燈光、降低刺激");
+        mode = "啟動節奏：放慢、安撫、穩定";
+      }
+
+      // Emotion detection adjusts tone
+      if (f.emotion){
+        if (mood === "happy"){
+          lines.push("我看到你很有精神！想不想把今天的好心情存起來？");
+        } else if (mood === "nervous"){
+          lines.push("你有點緊張對不對？沒關係，我在。先做 3 次慢慢呼吸。");
+          actions.push("引導：3 次呼吸（吸 4 拍、吐 6 拍）");
+        } else if (mood === "sad"){
+          lines.push("你看起來有點難過。我不急著問原因，我先陪你坐一下。");
+          actions.push("選擇：要說/不說都可以");
+        } else if (mood === "tired"){
+          lines.push("你累了。今天先把最重要的一件事做好就好。");
+          actions.push("縮減任務：只做 1 件最必要的事");
+        } else if (mood === "anxious"){
+          lines.push("你可能有點焦慮。先把腦袋裡的擔心寫成一句話，我們一起拆開它。");
+          actions.push("引導：把擔心變成一句話");
+        }
+      } else {
+        lines.push("我先陪你一下。如果你想說，我在這裡。");
+      }
+
+      // Voice interaction
+      if (f.voice){
+        if (scene === "after"){
+          lines.push("你可以用三句話告訴我：發生了什麼、你感覺如何、你想要什麼。");
+        } else if (scene === "morning"){
+          lines.push("你想要我用「安靜模式」陪你，還是「加油模式」？");
+        } else {
+          lines.push("你想聽一個短短的故事，還是只要我陪你安靜一下？");
+        }
+      }
+
+      // Habit reminder
+      if (f.habit){
+        if (scene === "morning"){
+          lines.push("出門前，我提醒你：帶好要用的東西，今天就會比較安心。");
+        } else if (scene === "after"){
+          lines.push("回家先喝水、洗手，然後我們再來聊今天的事。");
+        } else {
+          lines.push("睡前我們做一個小結束：洗澡/刷牙/關燈，讓身體知道要休息了。");
+        }
+      }
+
+      // Story mode (only meaningful at night)
+      if (f.story && scene === "night"){
+        lines.push("睡前故事開始：有一隻小狗每天都在等你回家，因為你對它很重要。");
+        lines.push("故事結尾：它不需要你一直開心，只希望你知道——你不是一個人。");
+        actions.push("故事：2 分鐘短篇（安撫節奏）");
+      }
+
+      return { lines, actions, mode };
+    }
+
+    function safetyScore(scene, mood, f){
+      // Base depends on mood
+      let base = 55;
+      if (mood === "happy") base = 65;
+      if (mood === "nervous") base = 50;
+      if (mood === "sad") base = 45;
+      if (mood === "tired") base = 48;
+      if (mood === "anxious") base = 42;
+
+      // Feature contributions
+      let score = base;
+      if (f.emotion) score += 12;
+      if (f.voice) score += 8;
+      if (f.habit) score += 6;
+
+      // Story helps mostly at night, can be annoying otherwise
+      if (f.story && scene === "night") score += 10;
+      if (f.story && scene !== "night") score -= 6;
+
+      // Scene tuning
+      if (scene === "morning" && (mood === "nervous" || mood === "anxious")){
+        if (f.emotion) score += 6;
+      }
+      if (scene === "night" && (mood === "sad" || mood === "anxious")){
+        if (f.emotion) score += 6;
+        if (f.voice) score += 2;
+      }
+
+      // If no features enabled, feels empty
+      const enabled = (f.voice?1:0) + (f.emotion?1:0) + (f.habit?1:0) + (f.story?1:0);
+      if (enabled === 0) score -= 18;
+
+      return clamp(Math.round(score), 0, 100);
+    }
+
+    function explainSafety(score, scene, mood, note){
+      if (note && note.storyIgnored){
+        return "你開了「睡前故事」，但目前不是睡前情境：這會讓互動失焦。故事更適合當作睡前收尾。";
+      }
+      if (score >= 75){
+        return "回應節奏很一致：先接住情緒，再做提醒或引導。孩子會感到被理解，安全感上升。";
+      }
+      if (score >= 55){
+        return "基本陪伴成立，但可以更貼近情境：上學前更短、更清楚；睡前更慢、更柔和。";
+      }
+      return "目前回應太少或不夠貼合情境：陪伴型互動最怕「像在念指令」，需要先接住情緒。";
+    }
+
+    function renderPills(scene, mood, mode){
+      ui.pillScene.textContent = "情境：" + sceneName[scene];
+      ui.pillMood.textContent = "狀態：" + moodName[mood];
+      ui.pillMode.textContent = "模式：" + mode;
+    }
+
+    function run(){
+      const scene = ui.scene.value;
+      const mood = ui.mood.value;
+
+      const f = {
+        voice: ui.fVoice.checked,
+        emotion: ui.fEmotion.checked,
+        habit: ui.fHabit.checked,
+        story: ui.fStory.checked
+      };
+
+      const note = normalizeMode(scene, f.story);
+      if (note.storyIgnored){
+        // keep checkbox on, but note in explanation; do not remove the feature since user chose it
+      }
+
+      setFace(mood);
+
+      const r = buildResponse(scene, mood, f);
+      renderPills(scene, mood, r.mode);
+
+      const s = safetyScore(scene, mood, f);
+      ui.vSafe.textContent = s + "%";
+      ui.barSafe.style.width = s + "%";
+      ui.safeExplain.textContent = explainSafety(s, scene, mood, note);
+
+      const actionsText = r.actions.length ? ("<br><br><strong>汪伴會做：</strong><br>• " + r.actions.join("<br>• ")) : "";
+      const linesText = "<strong>汪伴說：</strong><br>• " + r.lines.join("<br>• ");
+
+      ui.responseBox.innerHTML = linesText + actionsText;
+
+      if (note.storyIgnored){
+        showToast("提示：睡前故事更適合在「睡前時光」使用");
+      } else {
+        showToast("互動已更新");
+      }
+    }
+
+    function randomPick(){
+      const scenes = ["morning","after","night"];
+      const moods = ["happy","nervous","sad","tired","anxious"];
+
+      ui.scene.value = scenes[Math.floor(Math.random()*scenes.length)];
+      ui.mood.value = moods[Math.floor(Math.random()*moods.length)];
+
+      // random features with bias
+      ui.fVoice.checked = Math.random() < 0.85;
+      ui.fEmotion.checked = Math.random() < 0.85;
+      ui.fHabit.checked = Math.random() < 0.75;
+      ui.fStory.checked = Math.random() < 0.35;
+
+      run();
+      showToast("已隨機一組");
+    }
+
+    function reset(){
+      ui.scene.value = "morning";
+      ui.mood.value = "happy";
+      ui.fVoice.checked = true;
+      ui.fEmotion.checked = true;
+      ui.fHabit.checked = true;
+      ui.fStory.checked = false;
+
+      ui.responseBox.innerHTML =
+        "<strong>等待互動…</strong><br>你可以先選情境與孩子狀態，再按「開始互動」。";
+      ui.vSafe.textContent = "0%";
+      ui.barSafe.style.width = "0%";
+      ui.safeExplain.textContent = "—";
+      renderPills("—","—","—");
+
+      // neutral face
+      ui.pupilL.style.transform = "translate(0%, 0%)";
+      ui.pupilR.style.transform = "translate(0%, 0%)";
+      ui.mouthLine.style.transform = "translateY(-50%) rotate(0deg)";
+      showToast("已重置");
+    }
+
+    function renderPills(scene, mood, mode){
+      ui.pillScene.textContent = "情境：" + (sceneName[scene] || "—");
+      ui.pillMood.textContent = "狀態：" + (moodName[mood] || "—");
+      ui.pillMode.textContent = "模式：" + (mode || "—");
+    }
+
+    function bind(){
+      ui.start.addEventListener("click", run);
+      ui.random.addEventListener("click", randomPick);
+      ui.reset.addEventListener("click", reset);
+
+      // live update on change (optional)
+      ui.scene.addEventListener("change", () => { blinkOnce(); });
+      ui.mood.addEventListener("change", () => { setFace(ui.mood.value); });
+    }
+
+    function blinkOnce(){
+      ui.blinkL.style.transform = "translateY(0%)";
+      ui.blinkR.style.transform = "translateY(0%)";
+      window.setTimeout(() => {
+        ui.blinkL.style.transform = "translateY(-110%)";
+        ui.blinkR.style.transform = "translateY(-110%)";
+      }, 160);
+    }
+
+    bind();
+    reset();
+  </script>
+</body>
+</html>
